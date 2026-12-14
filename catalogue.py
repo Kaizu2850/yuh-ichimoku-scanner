@@ -35,6 +35,7 @@ with sync_playwright() as p:
         symbols = set()
         errors = []
         frames = []
+        cookies = False
 
         def extract(text):
             text = text.replace('\\"', '"')
@@ -64,14 +65,16 @@ with sync_playwright() as p:
             )
 
             status = response.status if response else None
-                        try:
+
+            try:
                 page.locator(
                     "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll"
                 ).click(timeout=10000)
+                cookies = True
                 page.wait_for_timeout(5000)
                 print("Cookies acceptes")
-            except Exception:
-                print("Bouton cookies non trouve")
+            except Exception as e:
+                errors.append("Cookies: " + str(e))
 
             for _ in range(8):
                 page.mouse.wheel(0, 1000)
@@ -87,6 +90,7 @@ with sync_playwright() as p:
             diagnostics[category] = {
                 "status": status,
                 "url": page.url,
+                "cookies_accepted": cookies,
                 "frames": frames,
                 "errors": errors
             }
