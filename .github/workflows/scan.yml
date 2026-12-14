@@ -11,7 +11,7 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -24,9 +24,6 @@ jobs:
 
       - name: Install dependencies
         run: pip install yfinance pandas
-
-      - name: Get Yuh catalogue
-        run: python catalogue.py
 
       - name: Run scanner
         run: python scanner.py
