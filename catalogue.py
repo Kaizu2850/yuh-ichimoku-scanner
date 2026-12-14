@@ -1,8 +1,19 @@
-import urllib.request
-import re
+import subprocess
+import sys
 import json
-import html
+import re
 from pathlib import Path
+
+subprocess.check_call([
+    sys.executable, "-m", "pip", "install", "playwright"
+])
+
+subprocess.check_call([
+    sys.executable, "-m", "playwright",
+    "install", "--with-deps", "chromium"
+])
+
+from playwright.sync_api import sync_playwright
 
 BASE = "https://www.yuh.com/fr/app/invest/"
 
@@ -14,42 +25,82 @@ PAGES = {
 }
 
 catalogue = {}
+diagnostics = {}
 
-for category, page in PAGES.items():
-    try:
-        req = urllib.request.Request(
-            BASE + page,
-            headers={"User-Agent": "Mozilla/5.0"}
-        )
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
 
-        with urllib.request.urlopen(req, timeout=30) as r:
-            source = html.unescape(
-                r.read().decode("utf-8", errors="replace")
+    for category, suffix in PAGES.items():
+        page = browser.new_page()
+        symbols = set()
+        errors = []
+        frames = []
+
+        def extract(text):
+            text = text.replace('\\"', '"')
+            found = re.findall(
+                r'"(?:symbol|proName|ticker)"\s*:\s*"([^"]+)"',
+                text
+            )
+            symbols.update(s for s in found if ":" in s)
+
+        def response_handler(response):
+            try:
+                content_type = response.headers.get(
+                    "content-type", ""
+                )
+                if "json" in content_type:
+                    extract(response.text())
+            except Exception:
+                pass
+
+        page.on("response", response_handler)
+
+        try:
+            response = page.goto(
+                BASE + suffix,
+                wait_until="domcontentloaded",
+                timeout=60000
             )
 
-        source = source.replace('\\"', '"')
+            status = response.status if response else None
 
-        symbols = re.findall(
-            r'"(?:symbol|proName)"\s*:\s*"([^"]+)"',
-            source
-        )
+            for _ in range(8):
+                page.mouse.wheel(0, 1000)
+                page.wait_for_timeout(1500)
 
-        symbols = sorted(set(
-            s for s in symbols if ":" in s
-        ))
+            for frame in page.frames:
+                try:
+                    extract(frame.content())
+                    frames.append(frame.url)
+                except Exception as e:
+                    errors.append(str(e))
 
-        catalogue[category] = symbols
+            diagnostics[category] = {
+                "status": status,
+                "url": page.url,
+                "frames": frames,
+                "errors": errors
+            }
 
+        except Exception as e:
+            diagnostics[category] = {"error": str(e)}
+
+        catalogue[category] = sorted(symbols)
         print(category, len(symbols), "symboles")
+        page.close()
 
-    except Exception as e:
-        catalogue[category] = []
-        print(category, "ERREUR", str(e))
+    browser.close()
 
 Path("reports").mkdir(exist_ok=True)
 
 Path("reports/catalogue.json").write_text(
     json.dumps(catalogue, indent=2),
+    encoding="utf-8"
+)
+
+Path("reports/diagnostics.json").write_text(
+    json.dumps(diagnostics, indent=2),
     encoding="utf-8"
 )
 
