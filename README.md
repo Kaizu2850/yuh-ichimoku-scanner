@@ -1,0 +1,2 @@
+# yuh-ichimoku-scanner
+Scanner
