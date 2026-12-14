@@ -2,44 +2,56 @@
   "actions": {
     "status": 200,
     "url": "https://www.yuh.com/fr/app/invest/stocks/",
+    "cookies_accepted": true,
     "frames": [
       "https://www.yuh.com/fr/app/invest/stocks/",
       "about:blank",
       "https://consentcdn.cookiebot.com/sdk/bc-v5.min.html",
-      "about:blank"
+      "about:blank",
+      "about:blank",
+      "chrome-error://chromewebdata/"
     ],
     "errors": []
   },
   "etf_obligations": {
     "status": 200,
     "url": "https://www.yuh.com/fr/app/invest/etfs/",
+    "cookies_accepted": true,
     "frames": [
       "https://www.yuh.com/fr/app/invest/etfs/",
       "about:blank",
       "https://consentcdn.cookiebot.com/sdk/bc-v5.min.html",
-      "about:blank"
+      "about:blank",
+      "about:blank",
+      "chrome-error://chromewebdata/"
     ],
     "errors": []
   },
   "crypto": {
     "status": 200,
     "url": "https://www.yuh.com/fr/app/invest/crypto/",
+    "cookies_accepted": true,
     "frames": [
       "https://www.yuh.com/fr/app/invest/crypto/",
       "about:blank",
       "https://consentcdn.cookiebot.com/sdk/bc-v5.min.html",
-      "about:blank"
+      "about:blank",
+      "about:blank",
+      "chrome-error://chromewebdata/"
     ],
     "errors": []
   },
   "themes": {
     "status": 200,
     "url": "https://www.yuh.com/fr/app/invest/themes/",
+    "cookies_accepted": true,
     "frames": [
       "https://www.yuh.com/fr/app/invest/themes/",
       "about:blank",
       "https://consentcdn.cookiebot.com/sdk/bc-v5.min.html",
-      "about:blank"
+      "about:blank",
+      "about:blank",
+      "chrome-error://chromewebdata/"
     ],
     "errors": []
   }
