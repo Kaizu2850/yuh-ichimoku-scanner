@@ -64,6 +64,14 @@ with sync_playwright() as p:
             )
 
             status = response.status if response else None
+                        try:
+                page.locator(
+                    "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll"
+                ).click(timeout=10000)
+                page.wait_for_timeout(5000)
+                print("Cookies acceptes")
+            except Exception:
+                print("Bouton cookies non trouve")
 
             for _ in range(8):
                 page.mouse.wheel(0, 1000)
